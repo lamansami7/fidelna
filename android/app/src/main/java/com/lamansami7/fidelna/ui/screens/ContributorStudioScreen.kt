@@ -457,7 +457,7 @@ fun ContributorStudioScreen(
                         }
                         Spacer(Modifier.height(9.dp))
                         QuotedNote(
-                            "Draft files live in app-private storage. They are not sent anywhere. The review backend is not configured in v2.0.0.",
+                            "Draft files live in app-private storage. They are not sent anywhere. The review backend is not configured in this build.",
                             icon = Icons.Filled.Info,
                         )
                     }

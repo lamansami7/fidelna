@@ -1,4 +1,4 @@
-# Fidelna 2.0 — Android
+# Fidelna Android
 
 Native Kotlin / Jetpack Compose / Material 3 Tigrinya learning app.
 
@@ -34,7 +34,7 @@ android/app/build/outputs/apk/debug/app-debug.apk
 Gradle is intentionally small-machine friendly: 1.2 GB heap, one worker, no
 persistent daemon.
 
-## What shipped in 2.0
+## Native-audio and learning upgrade
 
 - **Dedicated Speak tab**: pronunciation coach, audio library, conversations,
   dialect guidance, contributor studio and offline-audio centre.
@@ -66,7 +66,7 @@ persistent daemon.
 - **Achievements extended**: curriculum, conversations, placement and voice
   milestones in addition to the v1 set.
 - **Settings/Profile updates**: dialect preference, audio/offline links,
-  recording privacy and cleanup, contributor studio, version 2.0.
+  recording privacy and cleanup, contributor studio; app version remains 1.0.0.
 - Existing v1 learning screens remain: fidel, character lessons, recognition,
   vocabulary, reading, writing, listening, flashcards, quizzes, daily challenge,
   progress, achievements, profile and settings.
@@ -154,7 +154,7 @@ Current automated coverage (JVM):
 - progress math: levels, XP, streaks, day keys, goals, review intervals, placement
 - learning flow: daily challenge, achievements, reading progression
 - repository: restart persistence, day rollover, malformed-data fallback
-- state codec: full JSON round-trip with new 2.0 fields
+- state codec: full JSON round-trip with new upgrade fields
 - curriculum: levels, objectives, examples, answerable checks
 - conversations: roles, translations, practice options, no approved-audio claims
 - audio catalogue: coverage, unique IDs, zero fake native clips, consent guard
@@ -168,4 +168,4 @@ reported rather than hidden.
 ## Package
 
 `com.lamansami7.fidelna`
-Version 2.0.0 (versionCode 2)
+Version 1.0.0 (versionCode 1)

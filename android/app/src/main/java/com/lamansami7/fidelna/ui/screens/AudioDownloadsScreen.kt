@@ -111,7 +111,7 @@ fun AudioDownloadsScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "There are no remote audio URLs configured in v2.0.0. No download button is shown for content that does not exist; bundled native recordings will appear as “Bundled” automatically when a verified content pack is added.",
+                        "There are no remote audio URLs configured in this build. No download button is shown for content that does not exist; bundled native recordings will appear as “Bundled” automatically when a verified content pack is added.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

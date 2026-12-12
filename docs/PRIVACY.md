@@ -1,4 +1,4 @@
-# Fidelna Privacy Notes (v2.0.0)
+# Fidelna Privacy Notes
 
 Fidelna is offline-first and does not require an account, advertising ID, analytics
 SDK or cloud sync for core learning.
@@ -36,6 +36,6 @@ SDK or cloud sync for core learning.
 
 ## Network
 
-The v2.0.0 build does not require internet for bundled lessons. If a future
+This build does not require internet for bundled lessons. If a future
 content pack or speech backend is enabled, it must use HTTPS, disclose the
 provider, provide a retention policy and offer deletion.

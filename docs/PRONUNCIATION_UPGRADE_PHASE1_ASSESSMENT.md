@@ -1,4 +1,4 @@
-# Fidelna 2.0 — Phase 1 Assessment
+# Fidelna Pronunciation & Learning Upgrade — Phase 1 Assessment
 
 Date: 2026-12-12
 Branch: `feature/fidelna-2-native-pronunciation-redesign`
@@ -97,7 +97,7 @@ The v1 native Android app is a real, tested Compose application, not a prototype
 ## 6. Hard constraints discovered
 
 - No native-speaker recordings or approved speakers are available in this
-  environment. Therefore v2.0 ships **no claimed native recordings**. The audio
+  environment. Therefore this build ships **no claimed native recordings**. The audio
   library infrastructure and contributor/review workflow are real, but entries
   remain `PENDING_NATIVE_REVIEW` and playback falls back to device TTS, labelled
   `SYNTHETIC` at the point of play.
@@ -111,8 +111,8 @@ The v1 native Android app is a real, tested Compose application, not a prototype
 
 ## 7. Milestones
 
-- **M1 Foundation:** assessment, speech-tech report, design tokens, version 2.0,
-  feature branch.
+- **M1 Foundation:** assessment, speech-tech report, design tokens, feature branch
+  (application version intentionally unchanged).
 - **M2 Audio:** metadata model, audio repository, player, library, download
   status, synthetic labelling.
 - **M3 Voice:** recorder, consent, pronunciation coach, contributor studio.

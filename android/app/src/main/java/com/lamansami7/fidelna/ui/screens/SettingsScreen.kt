@@ -355,13 +355,13 @@ fun SettingsScreen(
                         Spacer(Modifier.width(11.dp))
                         Column(Modifier.weight(1f)) {
                             Text("Fidelna", style = MaterialTheme.typography.titleSmall)
-                            Text("Version 2.0.0", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Version 1.0.0", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text("ፊ", style = MaterialTheme.typography.titleLarge.copy(fontFamily = com.lamansami7.fidelna.ui.theme.Ethiopic), color = extras.gold)
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "Your journey to Tigrinya starts here. Fidelna 2.0 adds a five-level path, conversations, an honest pronunciation coach and a native-audio review workflow. No native clips are labelled as verified in this build.",
+                        "Your journey to Tigrinya starts here. Fidelna adds a five-level path, conversations, an honest pronunciation coach and a native-audio review workflow. No native clips are labelled as verified in this build.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

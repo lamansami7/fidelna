@@ -1,4 +1,4 @@
-# Fidelna 2.0 — Speech Technology Evaluation
+# Fidelna — Speech Technology Evaluation
 
 Research date: 2026-12-12. This is a product/engineering decision record, not a
 benchmark of live credentials. No API keys were available, so published vendor

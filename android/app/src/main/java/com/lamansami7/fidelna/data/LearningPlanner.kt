@@ -30,7 +30,26 @@ object LearningPlanner {
         .filter { (state.quizBest[it.id] ?: 0) < 70 }
         .sortedBy { state.quizBest[it.id] ?: 0 }
 
-    fun nextCurriculumLesson(state: AppState) = CurriculumContent.nextLesson(state.completedCurriculum)
+    /**
+     * Start the path at the learner's placement level while preserving completed progress.
+     * Lower-level lessons that were skipped by a higher placement are only offered after the
+     * at-or-above-level path is complete.
+     */
+    fun nextCurriculumLesson(state: AppState) = nextLessonForPlacement(
+        completed = state.completedCurriculum,
+        placementLevel = state.placementLevel,
+    )
+
+    fun nextLessonForPlacement(
+        completed: Set<String>,
+        placementLevel: Int?,
+    ): com.lamansami7.fidelna.domain.CurriculumLesson? {
+        val startLevel = (placementLevel ?: 1).coerceIn(1, 5)
+        val atOrAbove = CurriculumContent.lessons.firstOrNull {
+            it.level.order >= startLevel && it.id !in completed
+        }
+        return atOrAbove ?: CurriculumContent.lessons.firstOrNull { it.id !in completed }
+    }
 
     fun currentLevel(state: AppState): CurriculumLevel {
         val recommended = state.placementLevel ?: 1

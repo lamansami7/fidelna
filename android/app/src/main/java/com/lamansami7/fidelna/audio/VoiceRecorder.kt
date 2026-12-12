@@ -27,7 +27,7 @@ class VoiceRecorder(private val context: Context) {
         private set
 
     private var recorder: MediaRecorder? = null
-    private var target: File? = null
+    private val fileSession = RecordingFileSession()
 
     fun start(directory: File, prefix: String = "take"): File? {
         if (state == RecorderState.Recording) return null
@@ -47,15 +47,15 @@ class VoiceRecorder(private val context: Context) {
             mediaRecorder.setAudioSamplingRate(44_100)
             mediaRecorder.setOutputFile(file.absolutePath)
             mediaRecorder.prepare()
+            fileSession.begin(file)
             mediaRecorder.start()
             recorder = mediaRecorder
-            target = file
             state = RecorderState.Recording
             file
         }.getOrElse {
             runCatching { recorder?.release() }
             recorder = null
-            file.delete()
+            fileSession.cancel()
             state = RecorderState.Error(
                 it.message?.takeIf { message -> message.isNotBlank() }
                     ?: "Could not start recording. Check that no other app is using the microphone.",
@@ -66,35 +66,39 @@ class VoiceRecorder(private val context: Context) {
 
     fun stop(): File? {
         val active = recorder ?: return null
-        val file = target
+        val file = fileSession.activeFile
         return runCatching {
             active.stop()
             active.release()
             recorder = null
             if (file != null && file.exists()) {
+                // Ownership of a completed take moves to the caller. It is no longer a
+                // temporary recording, so release() must never delete it.
+                fileSession.completeStop()
                 val duration = durationOf(file)
                 state = RecorderState.Ready(file, duration)
                 file
             } else {
+                fileSession.cancel()
                 state = RecorderState.Error("The recording was not saved.")
                 null
             }
         }.getOrElse {
             runCatching { active.release() }
             recorder = null
-            file?.delete()
+            fileSession.cancel()
             state = RecorderState.Error("Recording stopped before a usable take was created.")
             null
         }
     }
 
+    /** Explicitly cancels an active, uncommitted recording and deletes its temporary file. */
     fun cancel() {
         val active = recorder
         recorder = null
         runCatching { active?.stop() }
         runCatching { active?.release() }
-        target?.delete()
-        target = null
+        fileSession.cancel()
         state = RecorderState.Idle
     }
 
@@ -102,8 +106,18 @@ class VoiceRecorder(private val context: Context) {
         state = RecorderState.Idle
     }
 
+    /**
+     * Lifecycle cleanup. Never deletes a completed take or a saved draft. If a recording is
+     * still active, the output is detached and left for explicit/preview cleanup rather than
+     * silently deleting a file that may already have been referenced by a draft.
+     */
     fun release() {
-        cancel()
+        val active = recorder
+        recorder = null
+        runCatching { active?.stop() }
+        runCatching { active?.release() }
+        fileSession.releaseWithoutDelete()
+        state = RecorderState.Idle
     }
 
     private fun durationOf(file: File): Long = runCatching {
@@ -134,5 +148,42 @@ class VoiceRecorder(private val context: Context) {
             val files = directory.listFiles().orEmpty()
             return files.count { it.delete() }
         }
+    }
+}
+
+/**
+ * Small ownership tracker for a single recording file. Kept pure and package-visible so the
+ * saved-draft retention regression can be tested without an Android MediaRecorder.
+ */
+internal class RecordingFileSession(
+    private val deleteFile: (File) -> Boolean = { it.delete() },
+) {
+    var activeFile: File? = null
+        private set
+
+    fun begin(file: File) {
+        activeFile = file
+    }
+
+    /** A successful stop transfers ownership to the caller and clears the active temp slot. */
+    fun completeStop(): File? {
+        val file = activeFile
+        activeFile = null
+        return file
+    }
+
+    /** Explicit cancellation deletes the active temporary file only. */
+    fun cancel(): File? {
+        val file = activeFile
+        activeFile = null
+        file?.let { deleteFile(it) }
+        return file
+    }
+
+    /** Lifecycle release detaches without deleting; completed takes are already detached. */
+    fun releaseWithoutDelete(): File? {
+        val file = activeFile
+        activeFile = null
+        return file
     }
 }

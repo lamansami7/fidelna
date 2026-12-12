@@ -1,5 +1,6 @@
 package com.lamansami7.fidelna
 
+import com.lamansami7.fidelna.data.CurriculumContent
 import com.lamansami7.fidelna.data.LearningPlanner
 import com.lamansami7.fidelna.data.PlacementContent
 import com.lamansami7.fidelna.domain.AppState
@@ -58,6 +59,52 @@ class LearningPlannerTest {
             assertTrue(it.cta.isNotBlank())
         }
         assertTrue(recommendations.any { it.route == "placement" })
+    }
+
+    @Test
+    fun nextLessonStartsAtPlacementLevelWhenNoLessonsAreComplete() {
+        CurriculumLevel.entries.forEach { level ->
+            val state = AppState(
+                placementLevel = level.order,
+                completedCurriculum = emptySet(),
+            )
+            val expected = CurriculumContent.lessonsFor(level).first()
+            assertEquals(
+                "Placement level ${level.order} should start at its first lesson",
+                expected,
+                LearningPlanner.nextCurriculumLesson(state),
+            )
+        }
+    }
+
+    @Test
+    fun nextLessonPreservesCompletedProgressAndSkipsLowerLevels() {
+        val levelThree = CurriculumContent.lessonsFor(CurriculumLevel.THREE)
+        val completedLower = setOf(
+            CurriculumContent.lessonsFor(CurriculumLevel.ONE).first().id,
+            CurriculumContent.lessonsFor(CurriculumLevel.TWO).first().id,
+        )
+        val state = AppState(
+            placementLevel = 3,
+            completedCurriculum = completedLower,
+        )
+        assertEquals(levelThree.first(), LearningPlanner.nextCurriculumLesson(state))
+
+        val afterFirstLevelThree = state.copy(
+            completedCurriculum = completedLower + levelThree.first().id,
+        )
+        assertEquals(levelThree[1], LearningPlanner.nextCurriculumLesson(afterFirstLevelThree))
+    }
+
+    @Test
+    fun placementRecommendationRoutePointsAtThePlacementLevelLesson() {
+        val state = AppState(placementLevel = 3, completedCurriculum = emptySet())
+        val recommendation = LearningPlanner.recommendations(state, today)
+            .first { it.id.startsWith("rec_lesson_") }
+        assertEquals(
+            "curriculum/${CurriculumContent.lessonsFor(CurriculumLevel.THREE).first().id}",
+            recommendation.route,
+        )
     }
 
     @Test

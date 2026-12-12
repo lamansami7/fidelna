@@ -136,7 +136,7 @@ learner tokens. No API key, vendor secret or personal contact list is embedded.
 - [ ] Version and checksum recorded.
 - [ ] Attribution matches speaker preference.
 
-## v2.0.0 status
+## Current build status
 
 The Android app ships the schema, library UI, player, contributor studio and
 review states, but **no native-speaker clips were available or ethically

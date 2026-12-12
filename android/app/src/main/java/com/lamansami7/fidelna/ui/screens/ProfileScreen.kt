@@ -263,7 +263,7 @@ fun ProfileScreen(
                         Icon(Icons.Filled.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            "Version 2.0.0 · Native audio review in progress",
+                            "Version 1.0.0 · Native audio review in progress",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

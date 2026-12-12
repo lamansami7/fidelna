@@ -20,7 +20,7 @@ The native Android project is in the [android](./android) directory and uses:
 3. Allow Gradle to sync and install the Android SDK platforms requested by the project.
 4. Run the `app` configuration on an Android emulator or connected Android device.
 
-Fidelna 2.0 is a complete learning experience: onboarding, a 32-letter fidel
+Fidelna is a complete learning experience: onboarding, a 32-letter fidel
 course, a five-level structured path, vocabulary, reading, writing, listening,
 conversations, an honest pronunciation coach, flashcards, quizzes, daily
 challenges, smart review, progress statistics, achievements, profile and working
@@ -46,7 +46,7 @@ review policy, privacy and testing details.
 
 ## Project status
 
-The v2.0 native Android app is implemented on
+The native Android app is implemented on
 `feature/fidelna-2-native-pronunciation-redesign`. The original React/Vite
 website remains preserved at the repository root. JVM tests cover learning
 content, curriculum, conversations, audio-catalogue integrity, spaced

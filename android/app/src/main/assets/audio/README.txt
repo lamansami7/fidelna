@@ -1,7 +1,7 @@
 Fidelna native-speaker audio directory
 ======================================
 
-No unverified native recordings are bundled in v2.0.0.
+No unverified native recordings are bundled in this build.
 
 Approved clips will live here using this layout:
 

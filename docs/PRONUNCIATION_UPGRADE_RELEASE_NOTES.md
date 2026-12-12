@@ -1,8 +1,8 @@
-# Fidelna 2.0 — Release Notes / PR Summary
+# Fidelna Pronunciation & Learning Upgrade — Release Notes / PR Summary
 
 Branch: `feature/fidelna-2-native-pronunciation-redesign`
 Base: `main`
-App version: 2.0.0 (versionCode 2)
+App version: 1.0.0 (versionCode 1) — unchanged
 
 ## What was improved
 
@@ -53,8 +53,8 @@ App version: 2.0.0 (versionCode 2)
 - Learn: curriculum card, conversation/audio/review/dialect/offline cards,
   Practice hub link.
 - Flashcards: due-card deck and spaced-repetition scheduling.
-- Profile/Settings: v2 links, dialect preference, microphone/privacy cleanup,
-  version 2.0.
+- Profile/Settings: upgrade links, dialect preference, microphone/privacy cleanup;
+  app version remains 1.0.0.
 - App state/schema: curriculum, conversations, placement, card boxes/due dates,
   downloaded audio and dialect preference, with migration-safe defaults.
 
@@ -76,15 +76,16 @@ saves local drafts only; it cannot approve or publish.
 
 ## Tests and build
 
-- `./gradlew testDebugUnitTest` — **44 tests, 0 failures** across content,
+- `./gradlew testDebugUnitTest` — **50 tests, 0 failures** across content,
   curriculum, conversations, audio catalogue, planner, progress, persistence and
-  state codec.
+  state codec, including three new recorder-file regression tests and three
+  placement-aware lesson recommendation tests.
 - `./gradlew lintDebug` — **0 errors, 6 warnings** (all dependency-version
   advisories; no functional/security lint errors).
-- `./gradlew assembleDebug` — signed debug APK, versionCode 2 / versionName
-  2.0.0, ~21 MB.
+- `./gradlew assembleDebug` — signed debug APK, **versionCode 1 / versionName
+  1.0.0**, ~20 MB (version intentionally unchanged).
 - APK SHA-256:
-  `3446265d56af5846e8876c2eae114a47946db86268232b782c8f140b570964a7`
+  `ae51f12d1188f71293fe58cca6f94d37cd635d975b4f5bf15bba2e5c6a34dc05`
   (rebuild may produce a different archive checksum due to build metadata).
 - `aapt2` confirms package `com.lamansami7.fidelna`, launcher
   `com.lamansami7.fidelna.MainActivity`, minSdk 24, targetSdk 36.
@@ -104,6 +105,25 @@ must be smoke-tested on hardware.
 - Remote audio download UI intentionally has no fake content; bundled-asset
   playback and local-file playback paths are implemented.
 - No cloud sync or account system.
+
+## Review fixes applied
+
+- Restored the original application identity: **versionName 1.0.0, versionCode 1**.
+  No version change is claimed or shipped in this PR.
+- **VoiceRecorder saved-draft bug fixed:** a successful stop transfers ownership of
+  the take file to the caller and clears the active temp slot. `release()` no longer
+  deletes completed/saved audio. Explicit `cancel()` deletes only an active,
+  uncommitted temp file. Regression tests cover completed-take retention, explicit
+  cancel and lifecycle release.
+- **Placement-aware lesson routing fixed:** `LearningPlanner.nextCurriculumLesson`
+  now starts at the first incomplete lesson at or above the placement level. A
+  Level 3 placement starts at the first Level 3 lesson, while completed lessons and
+  earlier progress are preserved. Home, Learn, Curriculum Continue and Smart Review
+  all use the same planner. Regression tests cover placements 1–5, completed
+  progress and the generated recommendation route.
+- Native audio remains truthfully incomplete: no approved Eritrean Tigrinya
+  recordings are bundled; synthetic fallback is labelled and no accuracy score is
+  invented.
 
 ## Review checklist
 
