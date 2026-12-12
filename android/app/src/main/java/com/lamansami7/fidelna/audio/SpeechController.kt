@@ -2,8 +2,11 @@ package com.lamansami7.fidelna.audio
 
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeech.OnInitListener
+import android.speech.tts.UtteranceProgressListener
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,6 +27,10 @@ class SpeechController(context: Context) : OnInitListener {
     var languageLabel by mutableStateOf("Preparing voice…")
         private set
     var ethiopicVoiceAvailable by mutableStateOf(false)
+        private set
+    var isSpeaking by mutableStateOf(false)
+        private set
+    var speakingText by mutableStateOf<String?>(null)
         private set
 
     override fun onInit(statusCode: Int) {
@@ -61,6 +68,27 @@ class SpeechController(context: Context) : OnInitListener {
         }
         tts.setSpeechRate(0.85f)
         tts.setPitch(1.0f)
+        val mainHandler = Handler(Looper.getMainLooper())
+        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {
+                mainHandler.post { isSpeaking = true }
+            }
+
+            override fun onDone(utteranceId: String?) {
+                mainHandler.post {
+                    isSpeaking = false
+                    speakingText = null
+                }
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                mainHandler.post {
+                    isSpeaking = false
+                    speakingText = null
+                }
+            }
+        })
         status = Status.READY
     }
 
@@ -68,11 +96,15 @@ class SpeechController(context: Context) : OnInitListener {
         val tts = engine ?: return
         if (status != Status.READY) return
         tts.setSpeechRate(if (slow) 0.62f else 0.85f)
+        speakingText = text
+        isSpeaking = true
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "fidelna_${text.hashCode()}")
     }
 
     fun stop() {
         engine?.stop()
+        isSpeaking = false
+        speakingText = null
     }
 
     fun openSystemSettings(context: Context) {
@@ -90,5 +122,7 @@ class SpeechController(context: Context) : OnInitListener {
         engine?.shutdown()
         engine = null
         status = Status.UNAVAILABLE
+        isSpeaking = false
+        speakingText = null
     }
 }

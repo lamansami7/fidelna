@@ -3,6 +3,7 @@ package com.lamansami7.fidelna
 import com.lamansami7.fidelna.data.FidelRepository
 import com.lamansami7.fidelna.data.ProgressStore
 import com.lamansami7.fidelna.domain.ProgressMath
+import com.lamansami7.fidelna.domain.TigrinyaDialect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -31,6 +32,10 @@ class RepositoryPersistenceTest {
         first.recordQuiz("numbers", "Count on it", 8, 10)
         first.recordFlashcard("g_selam", known = true)
         first.recordListeningSession("Everyday words")
+        first.completeCurriculumLesson("curriculum_l1_fidel", "The fidel and its seven orders")
+        first.completeConversation("conversation_first_meeting", "First meeting")
+        first.savePlacementLevel(2)
+        first.setDialectPreference(TigrinyaDialect.TIGRAY)
 
         val before = first.state.value
         assertEquals(15, before.dailyGoalMinutes)
@@ -51,6 +56,12 @@ class RepositoryPersistenceTest {
         assertEquals(1, restored.quizAttempts["numbers"])
         assertEquals(setOf("g_selam"), restored.flashKnown)
         assertEquals(1, restored.listeningSessions)
+        assertEquals(setOf("curriculum_l1_fidel"), restored.completedCurriculum)
+        assertEquals(setOf("conversation_first_meeting"), restored.completedConversations)
+        assertEquals(2, restored.placementLevel)
+        assertEquals(TigrinyaDialect.TIGRAY, restored.dialectPreference)
+        assertTrue(restored.cardBoxes.containsKey("g_selam"))
+        assertTrue(restored.cardDueDays.containsKey("g_selam"))
         assertEquals(before.xp, restored.xp)
         assertEquals(before.daily.dayKey, restored.daily.dayKey)
         assertEquals(before.streak, restored.streak)

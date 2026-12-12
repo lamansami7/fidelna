@@ -20,6 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Storage
@@ -33,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,8 +48,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lamansami7.fidelna.audio.SpeechController
+import com.lamansami7.fidelna.audio.VoiceRecorder
 import com.lamansami7.fidelna.domain.AppState
 import com.lamansami7.fidelna.domain.ThemeMode
+import com.lamansami7.fidelna.domain.TigrinyaDialect
+import com.lamansami7.fidelna.navigation.Destinations
 import com.lamansami7.fidelna.navigation.DetailScaffold
 import com.lamansami7.fidelna.navigation.pageWidth
 import com.lamansami7.fidelna.ui.LocalRepository
@@ -63,6 +71,7 @@ import com.lamansami7.fidelna.ui.theme.LocalFidelnaColors
 fun SettingsScreen(
     state: AppState,
     onBack: () -> Unit,
+    onNavigate: (String) -> Unit,
 ) {
     val repository = LocalRepository.current
     val speech = LocalSpeech.current
@@ -71,6 +80,7 @@ fun SettingsScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
     var resetDone by remember { mutableStateOf(false) }
+    var clearedPreviews by remember { mutableIntStateOf(-1) }
 
     DetailScaffold(
         title = "Settings",
@@ -150,6 +160,101 @@ fun SettingsScreen(
                         checked = state.hapticsEnabled,
                         onCheckedChange = { repository.setHapticsEnabled(it) },
                     )
+                }
+            }
+
+            item {
+                SectionHeader("Language & audio")
+                Spacer(Modifier.height(10.dp))
+                FidelnaCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBubble(Icons.Filled.Language, background = extras.sage, size = 42, iconSize = 20)
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Default variety", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                state.dialectPreference.note,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        listOf(TigrinyaDialect.ERITREAN, TigrinyaDialect.TIGRAY, TigrinyaDialect.UNSPECIFIED).forEach { dialect ->
+                            ChipPill(
+                                dialect.shortName,
+                                selected = state.dialectPreference == dialect,
+                                modifier = Modifier.weight(1f),
+                                onClick = { repository.setDialectPreference(dialect) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SecondaryButton(
+                            text = "Audio library",
+                            icon = Icons.Filled.Headphones,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onNavigate(Destinations.AUDIO) },
+                        )
+                        SecondaryButton(
+                            text = "Dialect guide",
+                            modifier = Modifier.weight(1f),
+                            onClick = { onNavigate(Destinations.DIALECTS) },
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SecondaryButton(
+                            text = "Contributor studio",
+                            modifier = Modifier.weight(1f),
+                            onClick = { onNavigate(Destinations.STUDIO) },
+                        )
+                        SecondaryButton(
+                            text = "Offline audio",
+                            modifier = Modifier.weight(1f),
+                            onClick = { onNavigate(Destinations.DOWNLOADS) },
+                        )
+                    }
+                }
+            }
+
+            item {
+                FidelnaCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBubble(Icons.Filled.Mic, background = extras.goldSoft, size = 42, iconSize = 20)
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Microphone & recordings", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "Local only · never uploaded automatically",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(9.dp))
+                    Text(
+                        "Microphone permission is requested only when you tap record. Pronunciation takes are temporary app-private files. Contributor drafts stay on this device until a review backend is configured. Both can be deleted.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    SecondaryButton(
+                        text = "Clear pronunciation previews",
+                        icon = Icons.Filled.DeleteSweep,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { clearedPreviews = VoiceRecorder.clearPreviews(context) },
+                    )
+                    if (clearedPreviews >= 0) {
+                        Spacer(Modifier.height(7.dp))
+                        Text(
+                            "Cleared $clearedPreviews take${if (clearedPreviews == 1) "" else "s"}.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
 
@@ -250,13 +355,13 @@ fun SettingsScreen(
                         Spacer(Modifier.width(11.dp))
                         Column(Modifier.weight(1f)) {
                             Text("Fidelna", style = MaterialTheme.typography.titleSmall)
-                            Text("Version 1.0.0", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Version 2.0.0", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text("ፊ", style = MaterialTheme.typography.titleLarge.copy(fontFamily = com.lamansami7.fidelna.ui.theme.Ethiopic), color = extras.gold)
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "Your journey to Tigrinya starts here. Made for calm, focused learning of the fidel, vocabulary and reading.",
+                        "Your journey to Tigrinya starts here. Fidelna 2.0 adds a five-level path, conversations, an honest pronunciation coach and a native-audio review workflow. No native clips are labelled as verified in this build.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -284,7 +389,7 @@ fun SettingsScreen(
             title = { Text("Reset learning progress?") },
             text = {
                 Text(
-                    "This clears XP, streaks, learned characters and words, quiz scores, flashcard history and achievements. Your name, theme and daily goal stay. This cannot be undone.",
+                    "This clears XP, streaks, learned characters and words, quiz scores, flashcard review boxes, curriculum lesson progress, conversations, placement and achievements. Your name, dialect preference, theme and daily goal stay. This cannot be undone.",
                 )
             },
             confirmButton = {

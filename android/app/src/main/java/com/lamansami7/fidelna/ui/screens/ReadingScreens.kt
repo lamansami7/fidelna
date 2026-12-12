@@ -58,6 +58,7 @@ import com.lamansami7.fidelna.navigation.DetailsPlaceholder
 import com.lamansami7.fidelna.navigation.Destinations
 import com.lamansami7.fidelna.navigation.DetailScaffold
 import com.lamansami7.fidelna.navigation.pageWidth
+import com.lamansami7.fidelna.ui.components.SyntheticAudioNote
 import com.lamansami7.fidelna.ui.components.FidelText
 import com.lamansami7.fidelna.ui.LocalRepository
 import com.lamansami7.fidelna.ui.LocalSpeech
@@ -245,6 +246,10 @@ fun ReadingLessonScreen(
                         }
                     }
                 }
+            }
+
+            item {
+                SyntheticAudioNote()
             }
 
             item {

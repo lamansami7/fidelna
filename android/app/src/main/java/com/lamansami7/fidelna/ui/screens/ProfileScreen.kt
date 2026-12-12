@@ -24,6 +24,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Timer
@@ -198,10 +200,38 @@ fun ProfileScreen(
                     )
                     ProfileDivider()
                     ProfileLink(
+                        title = "Learning path",
+                        subtitle = "Five levels · ${state.completedCurriculum.size} lessons complete",
+                        icon = Icons.Filled.MenuBook,
+                        onClick = { onNavigate(Destinations.CURRICULUM) },
+                    )
+                    ProfileDivider()
+                    ProfileLink(
+                        title = "Speak & audio",
+                        subtitle = "Pronunciation coach, conversations and native-pending audio",
+                        icon = Icons.Filled.Mic,
+                        onClick = { onNavigate(Destinations.SPEAK) },
+                    )
+                    ProfileDivider()
+                    ProfileLink(
+                        title = "Smart review",
+                        subtitle = "Due cards and weak topics",
+                        icon = Icons.Filled.Insights,
+                        onClick = { onNavigate(Destinations.REVIEW) },
+                    )
+                    ProfileDivider()
+                    ProfileLink(
                         title = "Achievements",
                         subtitle = "${state.achievementsUnlocked.size} of ${FidelContent.achievements.size} unlocked",
                         icon = Icons.Filled.EmojiEvents,
                         onClick = { onNavigate(Destinations.ACHIEVEMENTS) },
+                    )
+                    ProfileDivider()
+                    ProfileLink(
+                        title = "Contributor studio",
+                        subtitle = "Native-speaker recording and consent",
+                        icon = Icons.Filled.Mic,
+                        onClick = { onNavigate(Destinations.STUDIO) },
                     )
                     ProfileDivider()
                     ProfileLink(
@@ -224,7 +254,7 @@ fun ProfileScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "A calm, independent learning companion for the fidel, everyday vocabulary and real Tigrinya sentences. No account, no ads, no tracking.",
+                        "A calm, independent learning companion for the fidel, everyday vocabulary, conversations and real Tigrinya. Native audio is clearly labelled pending until verified. No account, no ads, no tracking.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -233,7 +263,7 @@ fun ProfileScreen(
                         Icon(Icons.Filled.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            "Version 1.0.0 · Built with Kotlin and Compose",
+                            "Version 2.0.0 · Native audio review in progress",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

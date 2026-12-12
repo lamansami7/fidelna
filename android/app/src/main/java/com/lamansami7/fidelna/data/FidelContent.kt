@@ -921,6 +921,24 @@ object FidelContent {
             "daily_seven", "Seven suns", "Complete seven daily challenges.", 7, "calendar", 140,
         ) { it.challengesCompleted },
         AchievementDef(
+            "curriculum_first", "Path opener", "Complete your first structured lesson.", 1, "school", 25,
+        ) { it.completedCurriculum.size },
+        AchievementDef(
+            "curriculum_five", "Level climber", "Complete five structured lessons.", 5, "route", 70,
+        ) { it.completedCurriculum.size },
+        AchievementDef(
+            "curriculum_all", "Path finisher", "Complete the full learning path.", CurriculumContent.lessons.size, "crown", 180,
+        ) { it.completedCurriculum.size },
+        AchievementDef(
+            "conversations_three", "Conversation ready", "Practise three conversations.", 3, "people", 70,
+        ) { it.completedConversations.size },
+        AchievementDef(
+            "voice_three", "Voice explorer", "Complete three pronunciation sessions.", 3, "mic", 45,
+        ) { it.pronunciationSessions },
+        AchievementDef(
+            "placement_done", "Find your start", "Complete a placement check.", 1, "compass", 25,
+        ) { if (it.placementLevel != null) 1 else 0 },
+        AchievementDef(
             "level_five", "Rising star", "Reach level five.", 5, "star", 0,
         ) { it.level },
         AchievementDef(
@@ -931,6 +949,9 @@ object FidelContent {
     /** The next reading lesson that has not been completed yet, used by the home dashboard. */
     fun nextReading(state: AppState): ReadingLesson? =
         readings.firstOrNull { it.id !in state.completedReadings }
+
+    val curriculumSize: Int get() = CurriculumContent.lessons.size
+    val conversationCount: Int get() = ConversationContent.conversations.size
 
     fun greetingFor(hourOfDay: Int): String = when (hourOfDay) {
         in 5..11 -> "Good morning"

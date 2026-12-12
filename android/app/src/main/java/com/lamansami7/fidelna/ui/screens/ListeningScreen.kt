@@ -49,6 +49,7 @@ import com.lamansami7.fidelna.navigation.DetailScaffold
 import com.lamansami7.fidelna.navigation.pageWidth
 import com.lamansami7.fidelna.ui.LocalRepository
 import com.lamansami7.fidelna.ui.LocalSpeech
+import com.lamansami7.fidelna.ui.components.SyntheticAudioNote
 import com.lamansami7.fidelna.ui.components.AnswerFeedback
 import com.lamansami7.fidelna.ui.components.AnswerOption
 import com.lamansami7.fidelna.ui.components.Eyebrow
@@ -169,6 +170,9 @@ fun ListeningScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
+                item {
+                    SyntheticAudioNote()
                 }
                 item {
                     PrimaryButton(

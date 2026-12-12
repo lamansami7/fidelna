@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lamansami7.fidelna.data.FidelContent
+import com.lamansami7.fidelna.data.LearningPlanner
 import com.lamansami7.fidelna.domain.AppState
 import com.lamansami7.fidelna.domain.ProgressMath
 import com.lamansami7.fidelna.domain.Quiz
@@ -231,7 +232,10 @@ fun QuizRunnerScreen(
     onBack: () -> Unit,
     onNavigate: (String) -> Unit,
 ) {
-    val quiz = FidelContent.quiz(quizId)
+    val today = ProgressMath.dayKey(System.currentTimeMillis())
+    val quiz = remember(quizId) {
+        FidelContent.quiz(quizId) ?: if (quizId == "review") LearningPlanner.reviewQuiz(state, today) else null
+    }
     if (quiz == null) {
         DetailScaffold(title = "Quiz", onBack = onBack) { _ ->
             DetailsPlaceholder("That quiz could not be found.", onBack)

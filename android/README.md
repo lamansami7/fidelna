@@ -1,134 +1,171 @@
-# Fidelna Android
+# Fidelna 2.0 — Android
 
-Native Android app built with Kotlin, Jetpack Compose, and Material 3.
+Native Kotlin / Jetpack Compose / Material 3 Tigrinya learning app.
 
-Fidelna is a calm, offline-first Tigrinya learning app for beginners and heritage
-learners. It teaches the modern 32-letter Ge'ez fidel, everyday vocabulary,
-reading, writing, listening and pronunciation through short, focused sessions.
+**Your journey to Tigrinya starts here.**
+
+The primary learning direction is **Eritrean Tigrinya**. Tigray Tigrinya is
+included only when content or audio has an identified speaker and completed
+review. No synthetic voice is labelled native or assigned a dialect.
 
 ## Requirements
 
-- Android Studio with a compatible Android SDK
+- Android Studio with a compatible SDK
 - JDK 17
-- Android SDK Platform 36
-- Gradle 8.13 (wrapper included)
-- Minimum Android version: Android 7.0 (API 24)
+- Android SDK 36
+- Gradle 8.13 wrapper
+- Android 7.0 (API 24) or newer
 
-## Open and run
-
-Open the `android` directory in Android Studio, let Gradle sync, and run the
-`app` configuration on an emulator or Android device. The debug APK is written to:
-
-```
-android/app/build/outputs/apk/debug/app-debug.apk
-```
-
-### Command line
+## Build and test
 
 ```bash
 cd android
 ./gradlew testDebugUnitTest
 ./gradlew assembleDebug
+./gradlew lintDebug
 ```
 
-The Gradle configuration is tuned for a small machine: 1.2 GB heap, one worker,
-and no persistent daemon.
+Debug APK:
 
-## What is implemented
+```
+android/app/build/outputs/apk/debug/app-debug.apk
+```
 
-- Three-page onboarding with name and daily-goal setup
-- Home dashboard with daily rhythm, streak, continue-learning card, fidel of the
-  day, quick actions, weekly chart and achievement preview
-- Learn dashboard with curriculum progress and every skill entry point
-- Complete 32-letter fidel grid, search/filter, and seven-order character lessons
-- Character recognition drill with two directions (see → sound, sound → see)
-- Vocabulary bank across nine categories with search, audio and learned-word state
-- Five reading lessons with transliteration, toggleable translations, word
-  glosses, per-sentence audio and comprehension checks
-- Writing practice with a guided tracing canvas, undo/clear and per-character tracking
-- Listening drill built on the platform text-to-speech engine
-- Pronunciation studio with normal/slow playback, self-check and session tracking
-- Flashcard decks with 3D flip, remembered/review queue and persistent progress
-- Six quizzes plus recognition and listening checks, with instant explanations,
-  scoring, best-score history and review screens
-- Daily challenge with four tasks, XP claim and a two-week streak calendar
-- Progress dashboard with XP/levels, weekly bars, skill bars, fidel mastery grid,
-  quiz history and recent activity
-- Seventeen achievements with progress, unlock dates and XP rewards
-- Profile with editable name, level, daily goal and statistics
-- Settings for light/dark/system theme, daily goal, automatic audio, haptics,
-  reset progress and font licenses
-- Persistent local storage via SharedPreferences (progress survives restarts)
-- Light and dark themes, custom cream/forest/gold palette, bundled typefaces,
-  tablet-friendly max widths and adaptive grids
+Gradle is intentionally small-machine friendly: 1.2 GB heap, one worker, no
+persistent daemon.
+
+## What shipped in 2.0
+
+- **Dedicated Speak tab**: pronunciation coach, audio library, conversations,
+  dialect guidance, contributor studio and offline-audio centre.
+- **Native-audio catalogue**: 370+ entries covering fidel, all seven orders,
+  words, phrases, sentences and conversation turns, with speaker, dialect,
+  consent, review status, version and offline metadata.
+- **Honest audio labels**: every item is pending native review in this build.
+  Playback uses device TTS and is labelled synthetic. No native clip is faked.
+- **Reusable audio player**: bundled/asset and downloaded-file playback,
+  play/pause, replay, slow playback with preserved pitch, progress, loading and
+  error states. TTS fallback is separated and labelled.
+- **Pronunciation coach**: microphone permission on demand, consent explanation,
+  local recording, A/B playback, delete, optional device transcription with
+  confidence caveat, manual listen-repeat path and no fabricated accuracy score.
+- **Contributor studio**: speaker profile, pseudonym/anonymous attribution,
+  dialect, consent scopes, separate ML consent, local recording, draft queue,
+  deletion and pending-review state. Nothing is uploaded or self-approved.
+- **Five-level curriculum**: 10 conservative lessons with objectives, explanation,
+  examples, practice, knowledge checks and review, marked for native review.
+- **Conversation practice**: five everyday dialogues with roles, translations,
+  synthetic-labelled audio, comprehension checks, written replies and a
+  microphone hand-off to the coach.
+- **Dialect transparency**: Eritrean default, Tigray-only-with-verification,
+  sourced general statements and no invented word-by-word dialect table.
+- **Placement check**: 12 questions with a recommended starting level saved
+  locally; no XP or fake certification.
+- **Smart review**: Leitner-style due cards (1/3/7/14/30-day intervals), due-card
+  deck, weak-quiz detection, mixed review quiz and recommendations.
+- **Achievements extended**: curriculum, conversations, placement and voice
+  milestones in addition to the v1 set.
+- **Settings/Profile updates**: dialect preference, audio/offline links,
+  recording privacy and cleanup, contributor studio, version 2.0.
+- Existing v1 learning screens remain: fidel, character lessons, recognition,
+  vocabulary, reading, writing, listening, flashcards, quizzes, daily challenge,
+  progress, achievements, profile and settings.
+- Light/dark/system themes, Ethiopic typography, adaptive layouts and the cream/
+  forest/gold design language are preserved and extended.
+
+## Native voices: current truth
+
+This environment contained **no approved native-speaker recordings, speakers, or
+speech API credentials**. The code therefore does **not** claim any native audio.
+
+- `AudioLibrary` starts with `verifiedNative = 0`.
+- All entries are `PENDING_NATIVE_REVIEW`.
+- Playback falls back to device TTS with a visible **synthetic** label.
+- The contributor studio can capture local drafts, but there is no review
+  backend configured and no publishing path in the app.
+- See `docs/AUDIO_CONTENT_SPEC.md` for the metadata schema, consent and review
+  workflow, and `docs/SPEECH_TECHNOLOGY.md` for the vendor evaluation.
+
+When verified recordings are available, put them under
+`app/src/main/assets/audio/` with metadata marked `APPROVED`; the player and
+library already support bundled playback and offline use.
+
+## Speech technology decision
+
+- **Primary:** verified native recordings.
+- **Optional TTS:** Addis AI (first candidate), Hasab AI (fallback). Both require
+  a secure backend; no keys ship in the APK.
+- **Transcription-based practice:** Addis Scribe first candidate; Hasab beta
+  fallback. ASR is not treated as phoneme-level pronunciation evaluation.
+- **On-device:** Android TTS and SpeechRecognizer as honest fallbacks.
+- **Not suitable:** Google Cloud STT and Whisper do not list Tigrinya.
+- **Research/eval:** Meta MMS (CC-BY-NC 4.0), Phonetico (CC-BY-4.0), Common Voice
+  Tigrinya (very small). Details in `docs/SPEECH_TECHNOLOGY.md`.
+
+## Privacy
+
+- `RECORD_AUDIO` is requested only when the learner taps record.
+- Audio stays in app-private storage; nothing uploads automatically.
+- Recordings are deletable; previews can be cleared in Settings.
+- Contributor ML consent is separate and off by default.
+- No account, ads, tracking SDK or network requirement for bundled learning.
+- No API keys or vendor secrets in the client.
+- Full notes: `docs/PRIVACY.md`.
 
 ## Architecture
 
 ```
 com.lamansami7.fidelna
-├── FidelnaApplication.kt      Application-scoped repository + speech controller
-├── MainActivity.kt            Edge-to-edge Compose host
-├── domain/                    Pure models and progress rules (unit tested)
+├── FidelnaApplication.kt        repository, TTS and shared audio player
+├── MainActivity.kt              edge-to-edge Compose host + locals
+├── domain/                      models, pure progress/review/placement rules
 ├── data/
-│   ├── FidelContent.kt        Fidel, vocabulary, readings, quizzes, achievements
-│   └── FidelRepository.kt     JSON codec + SharedPreferences persistence
-├── audio/                     Platform TextToSpeech wrapper
-├── navigation/                Routes, app shell, bottom navigation
+│   ├── FidelContent.kt          fidel, vocabulary, readings, quizzes, achievements
+│   ├── CurriculumContent.kt     5-level lesson path
+│   ├── ConversationContent.kt   role-play dialogues
+│   ├── AudioLibrary.kt          native-audio catalogue and review metadata
+│   ├── AudioContributionStore.kt local speaker/consent/draft workflow
+│   ├── PlacementContent.kt      placement questions and mapping
+│   ├── LearningPlanner.kt       due cards, weak topics, recommendations, review quiz
+│   └── FidelRepository.kt       JSON state, persistence and learning events
+├── audio/
+│   ├── SpeechController.kt      device TTS + status + utterance callbacks
+│   ├── AudioPlayerController.kt shared native/TTS player
+│   ├── VoiceRecorder.kt         local MediaRecorder takes
+│   └── SpeechRecognizerService.kt optional on-device transcription
+├── navigation/                  routes, bottom bar, app shell
 └── ui/
-    ├── theme/                 Color, type, shape and theme tokens
-    ├── components/            Reusable cards, charts, quiz kit, typography
-    └── screens/               All 18 screens
+    ├── theme/                   palette, type, shape tokens
+    ├── components/              cards, charts, quiz kit, audio UI
+    └── screens/                 v1 screens + Speak/audio/curriculum/conversation/dialect/
+                                 placement/review/contributor screens
 ```
 
-Progress logic (levels, streaks, goal percentages, day keys, scoring) is kept free
-of Android types in `domain/ProgressMath.kt` and covered by JVM tests. State is
-serialised to JSON and stored locally; the JSON round-trip is also unit tested.
-
-## Learning content
-
-- The app teaches the modern 32-letter Tigrinya fidel. Two historic letters (ሠ and
-  ፀ) are noted in the alphabet screen but are not part of the taught set.
-- Transliterations use the seven vowel orders (ä, u, i, a, e, ə, o) and are written
-  for beginners rather than as a strict linguistic transcription.
-- Vocabulary notes gender where a phrase changes with the person addressed.
-- Regional pronunciation varies; the app says so where it matters and does not
-  claim to replace a human speaker.
-- Content lives in one file (`data/FidelContent.kt`) so it can be reviewed and
-  expanded without touching the UI.
-
-## Audio
-
-Pronunciation and listening use the device's TextToSpeech engine. Fidelna tries a
-Tigrinya voice, then an Amharic voice, then the device default, and tells the
-learner which one is in use. A Tigrinya voice is not installed on every Android
-device; drills remain usable with a text reveal when audio is unclear. Manual
-playback works even when automatic audio is switched off in Settings.
-
-## Fonts and licenses
-
-Bundled under the SIL Open Font License 1.1:
-
-- Noto Sans Ethiopic (Ge'ez text)
-- Manrope (interface text)
-- Fraunces (display headings)
-
-Full license texts are in `app/src/main/assets/licenses/` and the app's Settings
-screen explains them. Illustrations and icons are original or Material icons.
+Progress, review boxes, placement, curriculum, conversations and downloaded-audio
+flags are serialised into local SharedPreferences JSON. JVM tests cover content
+integrity, scheduling, planner output, repository restart/day rollover and full
+state round-trip.
 
 ## Testing
 
-- `ContentIntegrityTest` verifies all 32 letters and 224 forms, vocabulary,
-  readings, quizzes, daily tasks and achievements.
-- `ProgressMathTest` verifies levels, XP, streaks, day keys, week windows and goals.
-- `LearningFlowTest` verifies daily challenge rules, achievement counters and
-  reading progression.
-- `StateCodecTest` verifies a full app-state JSON round trip for persistence.
+Current automated coverage (JVM):
 
-The project builds with `./gradlew assembleDebug` and all JVM unit tests pass.
-The development environment used for this build had no Android emulator or
-connected device, so final device-level smoke testing (TTS voice availability and
-touch drawing on a physical screen) should be performed on hardware.
+- content integrity: fidel, vocabulary, readings, quizzes, achievements
+- progress math: levels, XP, streaks, day keys, goals, review intervals, placement
+- learning flow: daily challenge, achievements, reading progression
+- repository: restart persistence, day rollover, malformed-data fallback
+- state codec: full JSON round-trip with new 2.0 fields
+- curriculum: levels, objectives, examples, answerable checks
+- conversations: roles, translations, practice options, no approved-audio claims
+- audio catalogue: coverage, unique IDs, zero fake native clips, consent guard
+- planner: due cards, weak topics, review quiz, placement mapping
+
+The environment had **no emulator or Android device**. Build, JVM tests and lint
+are verified; microphone, MediaRecorder, SpeechRecognizer, TTS voice availability,
+audio playback and touch UX require a hardware smoke test. This limitation is
+reported rather than hidden.
 
 ## Package
 
 `com.lamansami7.fidelna`
+Version 2.0.0 (versionCode 2)

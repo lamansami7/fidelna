@@ -150,6 +150,7 @@ fun ScoreHero(
     modifier: Modifier = Modifier,
     title: String? = null,
     subtitle: String? = null,
+    showXp: Boolean = true,
 ) {
     val extras = LocalFidelnaColors.current
     val percent = if (total == 0) 0 else ((correct.toFloat() / total) * 100).toInt()
@@ -190,11 +191,19 @@ fun ScoreHero(
         }
         Spacer(Modifier.height(18.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                "Correct" to "$correct",
-                "Missed" to "${total - correct}",
-                "XP" to "+${com.lamansami7.fidelna.domain.ProgressMath.xpForQuiz(correct, total)}",
-            ).forEach { (label, value) ->
+            (if (showXp) {
+                listOf(
+                    "Correct" to "$correct",
+                    "Missed" to "${total - correct}",
+                    "XP" to "+${com.lamansami7.fidelna.domain.ProgressMath.xpForQuiz(correct, total)}",
+                )
+            } else {
+                listOf(
+                    "Correct" to "$correct",
+                    "Missed" to "${total - correct}",
+                    "Score" to "${if (total == 0) 0 else (correct * 100) / total}%",
+                )
+            }).forEach { (label, value) ->
                 Column(
                     Modifier
                         .weight(1f)
