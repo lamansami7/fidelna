@@ -1,75 +1,41 @@
-# React + TypeScript + Vite
+# Fidelna
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Your journey to Tigrinya starts here.**
 
-Currently, two official plugins are available:
+Fidelna is a Tigrinya learning app focused on helping beginners and heritage learners read, write, understand, and speak Tigrinya.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Android app
 
-## React Compiler
+The native Android project is in the [android](./android) directory and uses:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Kotlin
+- Jetpack Compose
+- Material 3
+- Android Gradle Plugin
 
-## Expanding the ESLint configuration
+### Open the Android project
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Install Android Studio on a supported Windows, macOS, or Linux computer.
+2. In Android Studio, choose **Open** and select this repository's `android` folder.
+3. Allow Gradle to sync and install the Android SDK platforms requested by the project.
+4. Run the `app` configuration on an Android emulator or connected Android device.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+The Android project currently contains the first dashboard UI prototype. Lesson navigation, real lesson content, saved progress, audio, and quizzes are planned next.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Product direction
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Learn the Fidel (Ge'ez) alphabet
+- Build Tigrinya vocabulary
+- Practice reading and writing
+- Listen to spoken Tigrinya
+- Practice pronunciation
+- Complete interactive quizzes
+- Track learning progress
 
-```
+## Project status
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The `android-native` branch contains the initial Kotlin/Jetpack Compose conversion. The original Vite starter remains on `main` until the Android project has been reviewed and tested.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## License
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+MIT
