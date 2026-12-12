@@ -20,7 +20,7 @@ The native Android project is in the [android](./android) directory and uses:
 3. Allow Gradle to sync and install the Android SDK platforms requested by the project.
 4. Run the `app` configuration on an Android emulator or connected Android device.
 
-The Android project currently contains the first dashboard UI prototype. Lesson navigation, real lesson content, saved progress, audio, and quizzes are planned next.
+The Android app is now a complete learning experience: onboarding, a 32-letter fidel course, vocabulary, reading, writing, listening, pronunciation, flashcards, quizzes, daily challenges, progress statistics, achievements, profile and working settings. Progress is saved locally and survives restarts. See [android/README.md](./android/README.md) for architecture, testing, and build details.
 
 ## Product direction
 
@@ -34,7 +34,7 @@ The Android project currently contains the first dashboard UI prototype. Lesson 
 
 ## Project status
 
-The `android-native` branch contains the initial Kotlin/Jetpack Compose conversion. The original Vite starter remains on `main` until the Android project has been reviewed and tested.
+The native Android app is implemented and builds successfully as a debug APK. The original React/Vite website is preserved at the repository root. JVM tests cover learning content, progress rules, achievements, and state persistence; device-level smoke testing should still be done on an Android phone or emulator.
 
 ## License
 
