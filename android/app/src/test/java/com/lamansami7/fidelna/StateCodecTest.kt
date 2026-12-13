@@ -7,6 +7,7 @@ import com.lamansami7.fidelna.domain.AppState
 import com.lamansami7.fidelna.domain.DailyLog
 import com.lamansami7.fidelna.domain.Skill
 import com.lamansami7.fidelna.domain.ThemeMode
+import com.lamansami7.fidelna.domain.TigrinyaDialect
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -62,6 +63,13 @@ class StateCodecTest {
                     timestamp = 1_780_000_000_000L,
                 ),
             ),
+            dialectPreference = TigrinyaDialect.TIGRAY,
+            completedCurriculum = setOf("curriculum_l1_fidel"),
+            completedConversations = setOf("conversation_first_meeting"),
+            placementLevel = 3,
+            cardBoxes = mapOf("g_selam" to 3, "p_ade" to 1),
+            cardDueDays = mapOf("g_selam" to "2026-06-17", "p_ade" to "2026-06-11"),
+            downloadedAudio = setOf("audio_fidel_ha"),
         )
 
         val restored = JSONObject(state.toJson().toString()).toAppState()

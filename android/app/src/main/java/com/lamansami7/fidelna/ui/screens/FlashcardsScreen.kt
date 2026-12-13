@@ -48,13 +48,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lamansami7.fidelna.data.FidelContent
+import com.lamansami7.fidelna.data.LearningPlanner
 import com.lamansami7.fidelna.domain.AppState
 import com.lamansami7.fidelna.domain.VocabCategory
+import com.lamansami7.fidelna.domain.ProgressMath
 import com.lamansami7.fidelna.domain.VocabWord
 import com.lamansami7.fidelna.navigation.DetailScaffold
 import com.lamansami7.fidelna.navigation.pageWidth
 import com.lamansami7.fidelna.ui.LocalRepository
 import com.lamansami7.fidelna.ui.LocalSpeech
+import com.lamansami7.fidelna.ui.components.SyntheticAudioNote
+import com.lamansami7.fidelna.ui.components.EmptyState
 import com.lamansami7.fidelna.ui.components.Eyebrow
 import com.lamansami7.fidelna.ui.components.FidelnaCard
 import com.lamansami7.fidelna.ui.components.IconBubble
@@ -69,12 +73,14 @@ import com.lamansami7.fidelna.ui.theme.LocalFidelnaColors
 fun FlashcardsScreen(
     state: AppState,
     onBack: () -> Unit,
+    startDue: Boolean = false,
 ) {
     val extras = LocalFidelnaColors.current
     val repository = LocalRepository.current
     val speech = LocalSpeech.current
     val haptic = rememberHaptics()
     var category by remember { mutableStateOf<VocabCategory?>(null) }
+    var dueOnly by remember { mutableStateOf(startDue) }
     var started by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
     var round by remember { mutableIntStateOf(0) }
@@ -82,13 +88,22 @@ fun FlashcardsScreen(
     var flipped by remember { mutableStateOf(false) }
     var knownThisRound by remember { mutableIntStateOf(0) }
     var reviewThisRound by remember { mutableIntStateOf(0) }
-    val deck = remember(category, round, started) {
-        val base = if (category == null) FidelContent.vocabulary else FidelContent.wordsIn(category!!)
-        base.sortedWith(
-            compareByDescending<VocabWord> { it.id in state.flashReview }
-                .thenByDescending { it.id !in state.flashKnown }
-                .thenBy { it.id },
-        ).take(12)
+    val today = ProgressMath.dayKey(System.currentTimeMillis())
+    val dueWords = remember(state.flashKnown, state.flashReview, state.cardDueDays) {
+        LearningPlanner.dueCardWords(state, today)
+    }
+    val deck = remember(category, round, started, dueOnly) {
+        val base: List<VocabWord> = when {
+            dueOnly -> dueWords
+            category == null -> FidelContent.vocabulary
+            else -> FidelContent.wordsIn(category!!)
+        }
+        val dueIds = dueWords.map { it.id }.toSet()
+        base.sortedByDescending { word ->
+            (if (word.id in dueIds) 100 else 0) +
+                (if (word.id in state.flashReview) 10 else 0) +
+                (if (word.id !in state.flashKnown) 1 else 0)
+        }.take(12)
     }
 
     DetailScaffold(
@@ -116,7 +131,7 @@ fun FlashcardsScreen(
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    "${state.flashReview.size} waiting for another look",
+                                    "${dueWords.size} due now · ${state.flashReview.size} to revisit",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -128,6 +143,8 @@ fun FlashcardsScreen(
                             progress = state.flashKnown.size.toFloat() / FidelContent.vocabulary.size,
                             height = 7,
                         )
+                        Spacer(Modifier.height(10.dp))
+                        SyntheticAudioNote(compact = true)
                     }
                 }
                 item {
@@ -137,9 +154,13 @@ fun FlashcardsScreen(
                         Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        DeckChip("All words", selected = category == null, count = FidelContent.vocabulary.size) { category = null }
+                        DeckChip("Due now", selected = dueOnly, count = dueWords.size) { dueOnly = true }
+                        DeckChip("All words", selected = category == null && !dueOnly, count = FidelContent.vocabulary.size) { category = null; dueOnly = false }
                         VocabCategory.entries.forEach { cat ->
-                            DeckChip(cat.title, selected = category == cat, count = FidelContent.wordsIn(cat).size) { category = cat }
+                            DeckChip(cat.title, selected = category == cat && !dueOnly, count = FidelContent.wordsIn(cat).size) {
+                                category = cat
+                                dueOnly = false
+                            }
                         }
                     }
                 }
@@ -154,7 +175,7 @@ fun FlashcardsScreen(
                 }
                 item {
                     PrimaryButton(
-                        text = "Review ${deck.size} cards",
+                        text = if (dueOnly) "Review ${deck.size} due cards" else "Review ${deck.size} cards",
                         modifier = Modifier.fillMaxWidth(),
                         enabled = deck.isNotEmpty(),
                         onClick = {
@@ -172,7 +193,24 @@ fun FlashcardsScreen(
             } else if (!finished) {
                 val word = deck.getOrNull(index)
                 if (word == null) {
-                    item { Text("This deck is empty.") }
+                    item {
+                        FidelnaCard {
+                            EmptyState(
+                                icon = Icons.Filled.Style,
+                                title = if (dueOnly) "Nothing due" else "This deck is empty",
+                                message = if (dueOnly)
+                                    "All reviewed cards have been pushed to their next interval."
+                                else "Choose another deck to keep practising.",
+                                actionLabel = "Back to decks",
+                                onAction = {
+                                    started = false
+                                    finished = false
+                                    index = 0
+                                    flipped = false
+                                },
+                            )
+                        }
+                    }
                 } else {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -287,8 +325,12 @@ fun FlashcardsScreen(
                                 knownThisRound = 0
                                 reviewThisRound = 0
                                 finished = false
-                                started = true
-                                round++
+                                if (dueOnly && dueWords.isEmpty()) {
+                                    started = false
+                                } else {
+                                    started = true
+                                    round++
+                                }
                             },
                         )
                     }

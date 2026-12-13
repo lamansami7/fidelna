@@ -88,6 +88,34 @@ object ProgressMath {
     fun goalPercent(minutes: Int, goal: Int): Int =
         if (goal <= 0) 0 else ((minutes.toFloat() / goal) * 100).toInt().coerceIn(0, 100)
 
+    /** Lightweight Leitner scheduling: boxes 1..5 with widening review intervals. */
+    fun nextReviewBox(currentBox: Int, recalled: Boolean): Int =
+        if (!recalled) 1 else (currentBox.coerceIn(1, 5) + 1).coerceAtMost(5)
+
+    fun reviewIntervalDays(box: Int): Int = when (box.coerceIn(1, 5)) {
+        1 -> 1
+        2 -> 3
+        3 -> 7
+        4 -> 14
+        else -> 30
+    }
+
+    fun nextReviewDay(today: String, box: Int, timeZone: TimeZone = TimeZone.getDefault()): String =
+        offsetDayKey(today, reviewIntervalDays(box), timeZone)
+
+    fun isReviewDue(dueDay: String?, today: String): Boolean = dueDay == null || dueDay <= today
+
+    fun placementLevel(correct: Int, total: Int): Int {
+        if (total <= 0) return 1
+        return when (((correct.toFloat() / total) * 10).toInt()) {
+            in 0..2 -> 1
+            in 3..4 -> 2
+            in 5..6 -> 3
+            in 7..8 -> 4
+            else -> 5
+        }
+    }
+
     /** Completing a category of work contributes a small, predictable amount of study time. */
     fun minutesFor(skill: Skill, units: Int = 1): Int {
         val perUnit = when (skill) {
@@ -98,6 +126,9 @@ object ProgressMath {
             Skill.LISTENING -> 2
             Skill.SPEAKING -> 2
             Skill.QUIZ -> 4
+            Skill.CURRICULUM -> 5
+            Skill.CONVERSATION -> 4
+            Skill.REVIEW -> 2
         }
         return perUnit * units.coerceAtLeast(1)
     }

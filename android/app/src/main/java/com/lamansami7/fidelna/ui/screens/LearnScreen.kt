@@ -23,6 +23,10 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Quiz
@@ -42,7 +46,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.lamansami7.fidelna.data.CurriculumContent
 import com.lamansami7.fidelna.data.FidelContent
+import com.lamansami7.fidelna.data.LearningPlanner
 import com.lamansami7.fidelna.domain.AppState
 import com.lamansami7.fidelna.navigation.Destinations
 import com.lamansami7.fidelna.navigation.pageWidth
@@ -66,6 +72,7 @@ fun LearnScreen(
     onOpenCharacter: (String) -> Unit,
 ) {
     val extras = LocalFidelnaColors.current
+    val nextLesson = LearningPlanner.nextCurriculumLesson(state)
     val overall = (
         state.learnedCharacters.size.toFloat() / FidelContent.letters.size +
             state.completedReadings.size.toFloat() / FidelContent.readings.size +
@@ -124,6 +131,35 @@ fun LearnScreen(
                         MiniStat("${state.completedReadings.size}", "readings", Modifier.weight(1f))
                         MiniStat("Lv ${state.level}", "level", Modifier.weight(1f))
                     }
+                }
+            }
+
+            item {
+                FidelnaCard(onClick = { onNavigate(Destinations.CURRICULUM) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBubble(Icons.Filled.MenuBook, background = extras.goldSoft, size = 46, iconSize = 22)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Eyebrow("Structured path")
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                nextLesson?.let { "Level ${it.level.order} · ${it.title}" } ?: "Review the curriculum",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                "${state.completedCurriculum.size} of ${CurriculumContent.lessons.size} lessons · ${nextLesson?.level?.subtitle ?: "keep growing"}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.height(11.dp))
+                    ProgressTrack(
+                        progress = state.completedCurriculum.size.toFloat() / CurriculumContent.lessons.size,
+                        height = 6,
+                    )
                 }
             }
 
@@ -213,6 +249,36 @@ fun LearnScreen(
                             "Quizzes", "${state.quizAttempts.size} attempted",
                             Icons.Filled.Quiz, extras.sage, Modifier.weight(1f),
                         ) { onNavigate(Destinations.QUIZZES) }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PathCard(
+                            "Conversations", "${state.completedConversations.size} practised",
+                            Icons.Filled.Mic, extras.sage, Modifier.weight(1f),
+                        ) { onNavigate(Destinations.CONVERSATIONS) }
+                        PathCard(
+                            "Audio library", "Native-pending catalogue",
+                            Icons.Filled.Headphones, extras.goldSoft, Modifier.weight(1f),
+                        ) { onNavigate(Destinations.AUDIO) }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PathCard(
+                            "Smart review", "Due cards & weak topics",
+                            Icons.Filled.TrackChanges, extras.goldSoft, Modifier.weight(1f),
+                        ) { onNavigate(Destinations.REVIEW) }
+                        PathCard(
+                            "Practice hub", "Drills in one place",
+                            Icons.Filled.MenuBook, extras.sage, Modifier.weight(1f),
+                        ) { onNavigate(Destinations.PRACTICE) }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PathCard(
+                            "Dialects", "Eritrean default",
+                            Icons.Filled.Language, extras.sage, Modifier.weight(1f),
+                        ) { onNavigate(Destinations.DIALECTS) }
+                        PathCard(
+                            "Offline audio", "What works offline",
+                            Icons.Filled.CloudDownload, extras.goldSoft, Modifier.weight(1f),
+                        ) { onNavigate(Destinations.DOWNLOADS) }
                     }
                 }
             }

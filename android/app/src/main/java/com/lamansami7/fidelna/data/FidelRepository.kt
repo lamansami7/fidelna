@@ -9,6 +9,7 @@ import com.lamansami7.fidelna.domain.DailyLog
 import com.lamansami7.fidelna.domain.ProgressMath
 import com.lamansami7.fidelna.domain.Skill
 import com.lamansami7.fidelna.domain.ThemeMode
+import com.lamansami7.fidelna.domain.TigrinyaDialect
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -83,6 +84,10 @@ class FidelRepository internal constructor(
 
     fun setHapticsEnabled(enabled: Boolean) = update { it.copy(hapticsEnabled = enabled) }
 
+    fun setDialectPreference(dialect: TigrinyaDialect) = update { it.copy(dialectPreference = dialect) }
+
+    fun savePlacementLevel(level: Int) = update { it.copy(placementLevel = level.coerceIn(1, 5)) }
+
     /** Clears progress but keeps profile, preferences and onboarding state. */
     fun resetProgress() {
         val current = _state.value
@@ -109,6 +114,12 @@ class FidelRepository internal constructor(
             achievementDates = emptyMap(),
             daily = DailyLog(today()),
             recentActivity = emptyList(),
+            completedCurriculum = emptySet(),
+            completedConversations = emptySet(),
+            placementLevel = null,
+            cardBoxes = emptyMap(),
+            cardDueDays = emptyMap(),
+            downloadedAudio = emptySet(),
         )
         _state.value = fresh
         persist(fresh)
@@ -148,6 +159,25 @@ class FidelRepository internal constructor(
         addActivity(updated, "Reading complete", title, Skill.READING)
     }
 
+    fun completeCurriculumLesson(lessonId: String, title: String) {
+        if (lessonId in _state.value.completedCurriculum) return
+        val updated = recordStudy(Skill.CURRICULUM, minutes = 5, xp = 30) { state ->
+            state.copy(
+                completedCurriculum = state.completedCurriculum + lessonId,
+                daily = state.daily.copy(lessons = state.daily.lessons + 1),
+            )
+        }
+        addActivity(updated, "Lesson complete", title, Skill.CURRICULUM)
+    }
+
+    fun completeConversation(conversationId: String, title: String) {
+        if (conversationId in _state.value.completedConversations) return
+        val updated = recordStudy(Skill.CONVERSATION, minutes = 4, xp = 20) { state ->
+            state.copy(completedConversations = state.completedConversations + conversationId)
+        }
+        addActivity(updated, "Conversation practised", title, Skill.CONVERSATION)
+    }
+
     fun completeWriting(letterId: String) {
         val isNew = letterId !in _state.value.writingPractices
         val updated = recordStudy(Skill.WRITING, minutes = if (isNew) 3 else 1, xp = if (isNew) 10 else 2) { state ->
@@ -157,10 +187,15 @@ class FidelRepository internal constructor(
     }
 
     fun recordFlashcard(wordId: String, known: Boolean) {
-        val updated = recordStudy(Skill.VOCABULARY, minutes = 0, xp = 2) { state ->
+        val currentBox = _state.value.cardBoxes[wordId] ?: 1
+        val nextBox = ProgressMath.nextReviewBox(currentBox, known)
+        val dueDay = ProgressMath.nextReviewDay(today(), nextBox)
+        val updated = recordStudy(Skill.REVIEW, minutes = 0, xp = 2) { state ->
             state.copy(
                 flashKnown = if (known) state.flashKnown + wordId else state.flashKnown - wordId,
                 flashReview = if (known) state.flashReview - wordId else state.flashReview + wordId,
+                cardBoxes = state.cardBoxes + (wordId to nextBox),
+                cardDueDays = state.cardDueDays + (wordId to dueDay),
                 daily = state.daily.copy(flashcards = state.daily.flashcards + 1),
             )
         }
@@ -294,8 +329,9 @@ class FidelRepository internal constructor(
 
     private fun update(transform: (AppState) -> AppState) {
         val updated = normalize(transform(_state.value))
-        _state.value = updated
-        persist(updated)
+        val evaluated = evaluateAchievements(updated, announce = true)
+        _state.value = evaluated
+        persist(evaluated)
     }
 
     private fun normalize(state: AppState): AppState {
@@ -373,6 +409,13 @@ internal fun AppState.toJson(): JSONObject = JSONObject().apply {
             })
         }
     })
+    put("dialectPreference", dialectPreference.name)
+    put("completedCurriculum", completedCurriculum.toJsonArray())
+    put("completedConversations", completedConversations.toJsonArray())
+    put("placementLevel", placementLevel ?: -1)
+    put("cardBoxes", cardBoxes.toIntJsonObject())
+    put("cardDueDays", cardDueDays.toStringJsonObject())
+    put("downloadedAudio", downloadedAudio.toJsonArray())
 }
 
 internal fun JSONObject.toAppState(): AppState {
@@ -452,6 +495,14 @@ internal fun JSONObject.toAppState(): AppState {
             challengeClaimed = dailyJson.optBoolean("challengeClaimed", false),
         ),
         recentActivity = recent,
+        dialectPreference = runCatching { TigrinyaDialect.valueOf(optString("dialectPreference", "ERITREAN")) }
+            .getOrDefault(TigrinyaDialect.ERITREAN),
+        completedCurriculum = stringSet("completedCurriculum"),
+        completedConversations = stringSet("completedConversations"),
+        placementLevel = optInt("placementLevel", -1).takeIf { it in 1..5 },
+        cardBoxes = intMap("cardBoxes"),
+        cardDueDays = stringMap("cardDueDays"),
+        downloadedAudio = stringSet("downloadedAudio"),
     )
 }
 

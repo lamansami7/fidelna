@@ -45,6 +45,7 @@ import com.lamansami7.fidelna.domain.FidelLetter
 import com.lamansami7.fidelna.navigation.Destinations
 import com.lamansami7.fidelna.navigation.DetailScaffold
 import com.lamansami7.fidelna.navigation.pageWidth
+import com.lamansami7.fidelna.ui.components.SyntheticAudioNote
 import com.lamansami7.fidelna.ui.components.FidelText
 import com.lamansami7.fidelna.ui.LocalRepository
 import com.lamansami7.fidelna.ui.LocalSpeech
@@ -234,8 +235,10 @@ fun CharacterLessonScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Spacer(Modifier.height(10.dp))
+                    SyntheticAudioNote(compact = true)
                     if (!speech.ethiopicVoiceAvailable) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(8.dp))
                         QuotedNote("No Tigrinya voice was detected on this device. Audio uses the closest available voice; install an Ethiopic text-to-speech voice in Android settings for the best result.", icon = Icons.Filled.Headphones)
                     }
                 }

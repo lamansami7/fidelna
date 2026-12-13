@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lamansami7.fidelna.navigation.FidelnaApp
+import com.lamansami7.fidelna.ui.LocalAudioPlayer
 import com.lamansami7.fidelna.ui.LocalHapticsEnabled
 import com.lamansami7.fidelna.ui.LocalRepository
 import com.lamansami7.fidelna.ui.LocalSpeech
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalRepository provides app.repository,
                     LocalSpeech provides app.speech,
+                    LocalAudioPlayer provides app.audioPlayer,
                     LocalHapticsEnabled provides state.hapticsEnabled,
                 ) {
                     FidelnaApp(state = state, repository = app.repository)

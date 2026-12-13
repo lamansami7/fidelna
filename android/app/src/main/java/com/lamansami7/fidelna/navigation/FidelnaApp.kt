@@ -21,10 +21,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +63,14 @@ import com.lamansami7.fidelna.ui.components.AchievementMedallion
 import com.lamansami7.fidelna.ui.components.Eyebrow
 import com.lamansami7.fidelna.ui.components.PrimaryButton
 import com.lamansami7.fidelna.ui.screens.AchievementsScreen
+import com.lamansami7.fidelna.ui.screens.AudioDownloadsScreen
+import com.lamansami7.fidelna.ui.screens.AudioLibraryScreen
+import com.lamansami7.fidelna.ui.screens.ContributorStudioScreen
+import com.lamansami7.fidelna.ui.screens.ConversationDetailScreen
+import com.lamansami7.fidelna.ui.screens.ConversationsScreen
+import com.lamansami7.fidelna.ui.screens.CurriculumLessonScreen
+import com.lamansami7.fidelna.ui.screens.CurriculumPathScreen
+import com.lamansami7.fidelna.ui.screens.DialectComparisonScreen
 import com.lamansami7.fidelna.ui.screens.AlphabetScreen
 import com.lamansami7.fidelna.ui.screens.CharacterLessonScreen
 import com.lamansami7.fidelna.ui.screens.DailyChallengeScreen
@@ -71,16 +79,20 @@ import com.lamansami7.fidelna.ui.screens.HomeScreen
 import com.lamansami7.fidelna.ui.screens.LearnScreen
 import com.lamansami7.fidelna.ui.screens.ListeningScreen
 import com.lamansami7.fidelna.ui.screens.OnboardingScreen
+import com.lamansami7.fidelna.ui.screens.PlacementAssessmentScreen
 import com.lamansami7.fidelna.ui.screens.PracticeScreen
 import com.lamansami7.fidelna.ui.screens.ProfileScreen
 import com.lamansami7.fidelna.ui.screens.ProgressScreen
+import com.lamansami7.fidelna.ui.screens.PronunciationCoachScreen
 import com.lamansami7.fidelna.ui.screens.PronunciationScreen
 import com.lamansami7.fidelna.ui.screens.QuizHubScreen
 import com.lamansami7.fidelna.ui.screens.QuizRunnerScreen
 import com.lamansami7.fidelna.ui.screens.ReadingLessonScreen
 import com.lamansami7.fidelna.ui.screens.ReadingListScreen
 import com.lamansami7.fidelna.ui.screens.RecognitionScreen
+import com.lamansami7.fidelna.ui.screens.ReviewScreen
 import com.lamansami7.fidelna.ui.screens.SettingsScreen
+import com.lamansami7.fidelna.ui.screens.SpeakHubScreen
 import com.lamansami7.fidelna.ui.screens.VocabularyScreen
 import com.lamansami7.fidelna.ui.screens.WritingScreen
 import com.lamansami7.fidelna.ui.theme.LocalFidelnaColors
@@ -90,7 +102,7 @@ private data class TabItem(val route: String, val label: String, val icon: Image
 private val tabs = listOf(
     TabItem(Destinations.HOME, "Home", Icons.Filled.Home),
     TabItem(Destinations.LEARN, "Learn", Icons.Filled.MenuBook),
-    TabItem(Destinations.PRACTICE, "Practice", Icons.Filled.FitnessCenter),
+    TabItem(Destinations.SPEAK, "Speak", Icons.Filled.Mic),
     TabItem(Destinations.PROGRESS, "Progress", Icons.Filled.Insights),
     TabItem(Destinations.PROFILE, "Profile", Icons.Filled.Person),
 )
@@ -151,6 +163,12 @@ fun FidelnaApp(
                         onNavigate = { navController.navigateSmart(it) },
                         onOpenReading = { navController.navigate(Destinations.reading(it)) },
                         onOpenCharacter = { navController.navigate(Destinations.character(it)) },
+                    )
+                }
+                composable(Destinations.SPEAK) {
+                    SpeakHubScreen(
+                        state = state,
+                        onNavigate = { route -> navController.navigateSmart(route) },
                     )
                 }
                 composable(Destinations.PRACTICE) {
@@ -262,6 +280,13 @@ fun FidelnaApp(
                         onBack = { navController.popBackStackOrHome() },
                     )
                 }
+                composable(Destinations.FLASHCARDS_DUE) {
+                    FlashcardsScreen(
+                        state = state,
+                        onBack = { navController.popBackStackOrHome() },
+                        startDue = true,
+                    )
+                }
                 composable(Destinations.QUIZZES) {
                     QuizHubScreen(
                         state = state,
@@ -276,6 +301,101 @@ fun FidelnaApp(
                 ) { entry ->
                     QuizRunnerScreen(
                         quizId = entry.arguments?.getString("quizId").orEmpty(),
+                        state = state,
+                        onBack = { navController.popBackStackOrHome() },
+                        onNavigate = { route -> navController.navigateSmart(route) },
+                    )
+                }
+                composable(Destinations.AUDIO) {
+                    AudioLibraryScreen(onBack = { navController.popBackStackOrHome() })
+                }
+                composable(Destinations.DOWNLOADS) {
+                    AudioDownloadsScreen(
+                        onBack = { navController.popBackStackOrHome() },
+                        onNavigate = { route -> navController.navigateSmart(route) },
+                    )
+                }
+                composable(
+                    route = Destinations.COACH,
+                    arguments = listOf(
+                        navArgument("text") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
+                ) { entry ->
+                    PronunciationCoachScreen(
+                        initialText = entry.arguments?.getString("text"),
+                        onBack = { navController.popBackStackOrHome() },
+                        onNavigate = { route -> navController.navigateSmart(route) },
+                    )
+                }
+                composable(Destinations.STUDIO) {
+                    ContributorStudioScreen(
+                        state = state,
+                        onBack = { navController.popBackStackOrHome() },
+                    )
+                }
+                composable(Destinations.CONVERSATIONS) {
+                    ConversationsScreen(
+                        state = state,
+                        onBack = { navController.popBackStackOrHome() },
+                        onOpenConversation = { navController.navigate(Destinations.conversation(it)) },
+                        onNavigate = { route -> navController.navigateSmart(route) },
+                    )
+                }
+                composable(
+                    route = Destinations.CONVERSATION,
+                    arguments = listOf(navArgument("conversationId") { type = NavType.StringType }),
+                ) { entry ->
+                    ConversationDetailScreen(
+                        conversationId = entry.arguments?.getString("conversationId").orEmpty(),
+                        state = state,
+                        onBack = { navController.popBackStackOrHome() },
+                        onOpenConversation = { navController.navigate(Destinations.conversation(it)) },
+                        onNavigate = { route -> navController.navigateSmart(route) },
+                    )
+                }
+                composable(Destinations.DIALECTS) {
+                    DialectComparisonScreen(
+                        state = state,
+                        onBack = { navController.popBackStackOrHome() },
+                    )
+                }
+                composable(Destinations.CURRICULUM) {
+                    CurriculumPathScreen(
+                        state = state,
+                        onBack = { navController.popBackStackOrHome() },
+                        onOpenLesson = { navController.navigate(Destinations.curriculumLesson(it)) },
+                        onNavigate = { route -> navController.navigateSmart(route) },
+                    )
+                }
+                composable(
+                    route = Destinations.CURRICULUM_LESSON,
+                    arguments = listOf(navArgument("lessonId") { type = NavType.StringType }),
+                ) { entry ->
+                    CurriculumLessonScreen(
+                        lessonId = entry.arguments?.getString("lessonId").orEmpty(),
+                        state = state,
+                        onBack = { navController.popBackStackOrHome() },
+                        onOpenLesson = { id ->
+                            navController.navigate(Destinations.curriculumLesson(id)) {
+                                popUpTo(entry.destination.id) { inclusive = true }
+                            }
+                        },
+                        onNavigate = { route -> navController.navigateSmart(route) },
+                    )
+                }
+                composable(Destinations.PLACEMENT) {
+                    PlacementAssessmentScreen(
+                        state = state,
+                        onBack = { navController.popBackStackOrHome() },
+                        onNavigate = { route -> navController.navigateSmart(route) },
+                    )
+                }
+                composable(Destinations.REVIEW) {
+                    ReviewScreen(
                         state = state,
                         onBack = { navController.popBackStackOrHome() },
                         onNavigate = { route -> navController.navigateSmart(route) },
@@ -298,6 +418,7 @@ fun FidelnaApp(
                     SettingsScreen(
                         state = state,
                         onBack = { navController.popBackStackOrHome() },
+                        onNavigate = { route -> navController.navigateSmart(route) },
                     )
                 }
             }

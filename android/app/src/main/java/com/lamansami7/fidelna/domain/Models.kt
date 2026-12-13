@@ -139,6 +139,9 @@ enum class Skill(val label: String) {
     LISTENING("Listening"),
     SPEAKING("Speaking"),
     QUIZ("Quizzes"),
+    CURRICULUM("Lessons"),
+    CONVERSATION("Conversations"),
+    REVIEW("Review"),
 }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -182,6 +185,13 @@ data class AppState(
     val daily: DailyLog = DailyLog(dayKey = ""),
     val recentActivity: List<ActivityEvent> = emptyList(),
     val installDay: String = "",
+    val dialectPreference: TigrinyaDialect = TigrinyaDialect.ERITREAN,
+    val completedCurriculum: Set<String> = emptySet(),
+    val completedConversations: Set<String> = emptySet(),
+    val placementLevel: Int? = null,
+    val cardBoxes: Map<String, Int> = emptyMap(),
+    val cardDueDays: Map<String, String> = emptyMap(),
+    val downloadedAudio: Set<String> = emptySet(),
 ) {
     val level: Int get() = ProgressMath.levelForXp(xp)
     val levelProgress: Float get() = ProgressMath.levelProgress(xp)

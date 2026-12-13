@@ -47,6 +47,7 @@ import com.lamansami7.fidelna.domain.VocabWord
 import com.lamansami7.fidelna.navigation.Destinations
 import com.lamansami7.fidelna.navigation.DetailScaffold
 import com.lamansami7.fidelna.navigation.pageWidth
+import com.lamansami7.fidelna.ui.components.SyntheticAudioNote
 import com.lamansami7.fidelna.ui.components.FidelText
 import com.lamansami7.fidelna.ui.LocalRepository
 import com.lamansami7.fidelna.ui.LocalSpeech
@@ -169,6 +170,9 @@ fun PronunciationScreen(
                             }
                         }
                     }
+                }
+                item {
+                    SyntheticAudioNote()
                 }
                 item {
                     PrimaryButton(

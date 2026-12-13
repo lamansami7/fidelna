@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Quiz
@@ -52,7 +53,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lamansami7.fidelna.data.CurriculumContent
 import com.lamansami7.fidelna.data.FidelContent
+import com.lamansami7.fidelna.data.LearningPlanner
 import com.lamansami7.fidelna.domain.AppState
 import com.lamansami7.fidelna.domain.ProgressMath
 import com.lamansami7.fidelna.navigation.Destinations
@@ -89,6 +92,8 @@ fun HomeScreen(
     val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
     val fidelOfDay = FidelContent.letters[dayOfYear % FidelContent.letters.size]
     val nextReading = FidelContent.nextReading(state)
+    val nextLesson = LearningPlanner.nextCurriculumLesson(state)
+    val recommendations = LearningPlanner.recommendations(state, ProgressMath.dayKey(System.currentTimeMillis()))
     val nextAchievements = FidelContent.achievements
         .filter { it.id !in state.achievementsUnlocked }
         .sortedBy { achievement ->
@@ -202,6 +207,31 @@ fun HomeScreen(
             }
         }
 
+        recommendations.firstOrNull()?.let { recommendation ->
+            item {
+                SectionHeader("Recommended now", actionLabel = "Plan", onAction = { onNavigate(Destinations.REVIEW) })
+                Spacer(Modifier.height(10.dp))
+                FidelnaCard(onClick = { onNavigate(recommendation.route) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBubble(Icons.Filled.AutoAwesome, background = extras.goldSoft, size = 44, iconSize = 21)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(recommendation.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            Text(
+                                recommendation.detail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(recommendation.cta, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
+
         item {
             FidelnaCard(
                 onClick = {
@@ -280,6 +310,35 @@ fun HomeScreen(
         }
 
         item {
+            FidelnaCard(onClick = { onNavigate(Destinations.CURRICULUM) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBubble(Icons.Filled.MenuBook, background = extras.sage, size = 46, iconSize = 22)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Eyebrow("Structured learning path")
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            nextLesson?.let { "Level ${it.level.order} · ${it.title}" } ?: "Review your learning path",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            "${state.completedCurriculum.size} lessons complete · ${nextLesson?.subtitle ?: "keep practising"}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text("${state.completedCurriculum.size}/${CurriculumContent.lessons.size}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                }
+                Spacer(Modifier.height(11.dp))
+                ProgressTrack(
+                    progress = state.completedCurriculum.size.toFloat() / CurriculumContent.lessons.size,
+                    height = 6,
+                )
+            }
+        }
+
+        item {
             FidelnaCard(
                 containerColor = extras.forest,
                 contentColor = extras.onForest,
@@ -353,6 +412,12 @@ fun HomeScreen(
                             Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = extras.forest, modifier = Modifier.size(16.dp))
                         }
                     }
+                    Spacer(Modifier.height(7.dp))
+                    Text(
+                        "Playback is the device voice (synthetic) until a verified native clip is attached.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = extras.onForest.copy(alpha = 0.55f),
+                    )
                 }
             }
         }
@@ -384,6 +449,7 @@ fun HomeScreen(
                         ExploreItem("Listening", "Train your ear", Icons.Filled.Headphones, Destinations.LISTENING, extras.goldSoft),
                         ExploreItem("Speaking", "Find your voice", Icons.Filled.RecordVoiceOver, Destinations.PRONUNCIATION, extras.sage),
                         ExploreItem("Recognition", "Quick recall", Icons.Filled.Psychology, Destinations.RECOGNITION, extras.sage),
+                        ExploreItem("Speak", "Audio & coach", Icons.Filled.Mic, Destinations.SPEAK, extras.goldSoft),
                     ),
                 ) { item ->
                     ExploreSkillCard(item) { onNavigate(item.route) }

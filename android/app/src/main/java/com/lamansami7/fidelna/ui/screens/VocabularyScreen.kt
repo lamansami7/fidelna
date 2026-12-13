@@ -320,7 +320,7 @@ fun VocabularyScreen(
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Played with: ${speech.languageLabel}",
+                    "Played with: ${speech.languageLabel} · synthetic device voice; no verified native clip attached.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

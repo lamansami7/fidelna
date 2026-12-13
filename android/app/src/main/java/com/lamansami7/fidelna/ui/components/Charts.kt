@@ -37,6 +37,10 @@ import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.Draw
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +77,10 @@ fun achievementIcon(name: String): ImageVector = when (name) {
     "calendar" -> Icons.Filled.CalendarMonth
     "star" -> Icons.Filled.Star
     "spark" -> Icons.Filled.AutoAwesome
+    "school" -> Icons.Filled.School
+    "route" -> Icons.Filled.Route
+    "people" -> Icons.Filled.People
+    "compass" -> Icons.Filled.Explore
     else -> Icons.Filled.Star
 }
 
@@ -187,6 +195,8 @@ fun SkillProgressRows(state: AppState, modifier: Modifier = Modifier) {
         Triple("Listening", state.listeningSessions.coerceAtMost(5) to 5, LocalFidelnaColors.current.terracotta),
         Triple("Speaking", state.pronunciationSessions.coerceAtMost(5) to 5, LocalFidelnaColors.current.gold),
         Triple("Quizzes", state.quizAttempts.size.coerceAtMost(quizzes) to quizzes, MaterialTheme.colorScheme.primary),
+        Triple("Lessons", state.completedCurriculum.size to FidelContent.curriculumSize, LocalFidelnaColors.current.success),
+        Triple("Conversations", state.completedConversations.size to FidelContent.conversationCount, LocalFidelnaColors.current.terracotta),
     )
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         rows.forEach { (label, pair, color) ->
